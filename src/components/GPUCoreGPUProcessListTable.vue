@@ -12,7 +12,6 @@ interface GProcess {
 const props = defineProps<{
   GPUProcesses: GProcess[]
   GPUTotalMem:number,
-  GPUUtil:number,
 }>()
 
 const gProcesses = ref<GProcess[] >([])
