@@ -3,24 +3,18 @@ import * as echarts from 'echarts';
 import {onMounted, onUnmounted, ref, watch, nextTick} from 'vue';
 import {useElementSize} from '@vueuse/core';
 import {formatBytes} from "../utils.ts";
+import type {ISwap} from "../types/swap.ts";
 
-interface Swap {
-  free_swap: number,
-  used_swap: number,
-  total_swap: number,
-  swap_percent: number,
-}
+
 
 const props = defineProps<{
-  swap: Swap;
+  swap: ISwap;
 }>();
 
 const chartRef = ref<HTMLElement | null>(null);
 let chart: echarts.ECharts | null;
 
 const {width, height} = useElementSize(chartRef);
-
-
 
 const initChart = () => {
   if (!chartRef.value) return;
@@ -47,7 +41,7 @@ const initChart = () => {
         name: `Total:${formatBytes(props.swap.total_swap)}`,
         type: 'pie',
         radius: '50%',
-        color: props.swap.swap_percent >= 90?['#D3D3D3', '#FF4500']:props.swap.swap_percent >= 80?['#D3D3D3', '#FFFF00']:['#D3D3D3', '#008000'],
+        color: props.swap.swap_percent >= 90?['#D3D3D3', '#FF4500']:props.swap.swap_percent >= 80?['#D3D3D3', '#FFBF00']:['#D3D3D3', '#008000'],
         data: [
           {value: props.swap.free_swap, name: 'Free'},
           {value: props.swap.used_swap, name: 'Used'},
@@ -107,7 +101,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="chartRef" class="w-full h-96 min-h-64"></div>
+  <div ref="chartRef" class="w-full min-h-[calc(50vh-6rem)]"></div>
 </template>
 
 <style scoped>

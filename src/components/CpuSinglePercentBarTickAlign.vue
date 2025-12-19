@@ -3,16 +3,11 @@
 import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {useElementSize} from "@vueuse/core";
 import * as echarts from 'echarts';
+import type {ICpuCore} from "../types/cpu.ts";
 
-interface CpuCore {
-  cpu_usage: number,
-  name: string,
-  brand: string,
-  frequency: string,
-  vendor_id: string,
-}
+
 const props = defineProps<{
-  cpucores: [CpuCore]
+  cpucores: ICpuCore[]
 }>()
 
 const chartRef = ref<HTMLElement | null>(null);
@@ -57,7 +52,7 @@ const initChart = () => {
       {
         type: 'value',
         splitLine: { lineStyle: { color: '#eee', type: 'dashed' } },
-        axisLabel: { formatter: (value:number)=> value.toFixed(2) +'%', color: '#999' }
+        axisLabel: { formatter: (value:number)=> value.toFixed(0) +'%', color: '#999' }
       }
     ],
     series: [

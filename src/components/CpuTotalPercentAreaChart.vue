@@ -69,7 +69,7 @@ const initChart = () => {
       // min: 0,
       // max: 100,
       splitLine: { lineStyle: { color: '#eee', type: 'dashed' } },
-      axisLabel: { formatter: (value:number)=> value.toFixed(2) +'%', color: '#999' }
+      axisLabel: { formatter: (value:number)=> value.toFixed(0) +'%', color: '#999' }
     },
     series: [
       {

@@ -28,7 +28,7 @@ const initChart =  () => {
         splitNumber: 10,
         itemStyle: {
           // color: '#58D9F9',
-          color:props.gpuMemUsage>=90?"#FF6E76":props.gpuMemUsage>=80?"#FFBF00":"#58D9F9",
+          color:props.gpuMemUsage>=90?"#FF6E76":props.gpuMemUsage>=80?"#FFBF00":"#B19CD9",
           shadowColor: 'rgba(0,138,255,0.45)',
           shadowBlur: 10,
           shadowOffsetX: 2,
@@ -116,7 +116,7 @@ const updateData = () => {
       series: [
         {
           itemStyle: {
-            color:props.gpuMemUsage>=90?"#FF6E76":props.gpuMemUsage>=80?"#FFBF00":"#58D9F9",
+            color:props.gpuMemUsage>=90?"#FF6E76":props.gpuMemUsage>=80?"#FFBF00":"#B19CD9",
           },
           data: [
             {

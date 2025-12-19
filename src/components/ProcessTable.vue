@@ -1,19 +1,11 @@
 <script setup lang="ts">
 
 import {formatBytes, formatSeconds} from "../utils.ts";
+import type {IProcess} from "../types/process.ts";
 
-interface Process {
-  "pid": number,
-  "cpu_usage": number,
-  "memory": number,
-  "virtual_memory": number,
-  "runtime": number,
-  "ppid": number,
-  "status": string,
-  "name": string,
-}
+
 const props = defineProps<{
-  processes: Process[]
+  processes: IProcess[]
 }>()
 </script>
 
@@ -51,7 +43,7 @@ const props = defineProps<{
       </tbody>
       <tbody v-else>
         <tr>
-          <td colspan="9" class="text-center"><span class="skeleton skeleton-text text-center w-full text-xl">loading...</span></td>
+          <td colspan="9" class="text-center">No processes found, please wait...</td>
         </tr>
       </tbody>
     </table>

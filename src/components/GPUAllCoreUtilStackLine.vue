@@ -44,7 +44,7 @@ const initChart =  () => {
     },
     yAxis: {
       type: 'value',
-      axisLabel: { formatter: (value:number)=> value.toFixed(0) +'%', color: '#999' }
+      axisLabel: { formatter: (value:number)=> value.toFixed(2) +'%', color: '#999' }
     },
     series:props.gpuUtils.map((item)=>{
       return {

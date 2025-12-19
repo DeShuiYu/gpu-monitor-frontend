@@ -29,10 +29,14 @@ const initChart = () => {
     tooltip: {
       trigger: 'axis',
       confine: true,
-      // formatter: (params: any) => {
-      //   const p = params[0];
-      //   return `${p.name || '现在'}<br/>CPU 使用率: <strong>${p.value}%</strong>`;
-      // },
+      formatter: (params: any) => {
+        const p = params[0];
+        const color = p.color;
+        return `${p.name || '?'}<br/>
+                    <span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${color};"></span>
+                    GPU MUtil(%):<strong>${p.value}</strong><br/>
+                `;
+      },
       axisPointer: {
         type: 'cross',
         label: { backgroundColor: '#6a7985' }
@@ -64,7 +68,7 @@ const initChart = () => {
       // min: 0,
       // max: 100,
       splitLine: { lineStyle: { color: '#eee', type: 'dashed' } },
-      axisLabel: { formatter: (value:number)=> value.toFixed(0) +'%', color: '#999' }
+      axisLabel: { formatter: (value:number)=> value.toFixed(2) +'%', color: '#999' }
     },
     series: [
       {
@@ -73,6 +77,7 @@ const initChart = () => {
         smooth: 0.4,
         symbol: 'none',
         sampling: 'lttb',
+        color: '#3b82f6',
         lineStyle: { width: 2, color: '#3b82f6' },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [

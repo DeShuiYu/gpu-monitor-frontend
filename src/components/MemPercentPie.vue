@@ -3,25 +3,12 @@ import * as echarts from 'echarts';
 import {onMounted, onUnmounted, ref, watch, nextTick} from 'vue';
 import {useElementSize} from '@vueuse/core';
 import {formatBytes} from "../utils.ts";
+import type {IMemory} from "../types/memory.ts";
 
-interface Swap {
-  free_swap: number,
-  used_swap: number,
-  total_swap: number,
-  swap_percent: number,
-}
 
-interface Mem {
-  total_memory: number,
-  available_memory: number,
-  used_memory: number,
-  free_memory: number,
-  mem_percent: number,
-  swap: Swap
-}
 
 const props = defineProps<{
-  mem: Mem;
+  mem: IMemory;
 }>();
 
 const chartRef = ref<HTMLElement | null>(null);
@@ -115,7 +102,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="chartRef" class="w-full h-96 min-h-64"></div>
+  <div ref="chartRef" class="w-full  min-h-[calc(50vh-6rem)]"></div>
 </template>
 
 <style scoped>

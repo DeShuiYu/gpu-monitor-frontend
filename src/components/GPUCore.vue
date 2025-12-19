@@ -6,68 +6,21 @@ import GPUCoreGPUTemperaturesPercentAreaChart from "./GPUCoreGPUTemperaturesPerc
 import GPUCoreGPUPcieThroughputAreaChart from "./GPUCoreGPUPcieThroughputAreaChart.vue";
 import GPUCoreGPUPowerUsageAreaChart from "./GPUCoreGPUPowerUsageAreaChart.vue";
 import GPUCoreGPUProcessListTable from "./GPUCoreGPUProcessListTable.vue";
+import type {IGpuCore} from "../types/gpu.ts";
+import {formatBytes} from "../utils.ts";
+import GPUCoreGPUBar1MemPercentAreaChart from "./GPUCoreGPUBar1MemPercentAreaChart.vue";
 
-interface GPUCore {
-  "architecture": string,
-  "bar1_memory_info": {
-    "free": number,
-    "total": number,
-    "used": number
-  },
-  "brand": string,
-  "current_pcie_link_gen": number,
-  "current_pcie_link_width": number,
-  "fan_speed": number[],
-  "index": number,
-  "max_pcie_link_gen": number,
-  "max_pcie_link_width": number,
-  "memory_info": {
-    "free": number,
-    "reserved": number,
-    "total": number,
-    "used": number,
-    "version": number
-  },
-  "name": string,
-  "pci_info": {
-    "bus": number,
-    "bus_id": number,
-    "device": number,
-    "domain": number,
-    "pci_device_id": number,
-    "pci_sub_system_id": number
-  },
-  "pcie_link_speed": number,
-  "pcie_replay_counter": number,
-  "pcie_throughput_receive": number,
-  "pcie_throughput_send": number,
-  "performance_state": string,
-  "power_management_limit": number,
-  "power_management_limit_constraints": {
-    "max_limit": number,
-    "min_limit": number
-  },
-  "power_management_limit_default": number,
-  "power_source": string,
-  "power_usage": number,
-  "processes": any[],
-  "temperature": number,
-  "utilization_rates": {
-    "gpu": number,
-    "memory": number
-  },
-  "uuid": number
-}
 
 const props = defineProps<{
-  gpuCore: GPUCore,
-  cudaVersion: string,
+  gpuCore: IGpuCore,
+  cudaVersion: number,
   driverVersion: string,
 }>()
 // 默认显示最近 60 个数据点（即最近 60 秒）
 const maxPoints = 60;
 const gpu_rates = ref<number[]>([0])
 const gpu_mem_rates = ref<number[]>([0])
+const gpu_bar1_mem_rates = ref<number[]>([0])
 const gpu_temperatures = ref<number[]>([0])
 const gpu_pcie_throughput_receives = ref<number[]>([0])
 const gpu_pcie_throughput_sends = ref<number[]>([0])
@@ -82,18 +35,19 @@ const time_labels = ref<string[]>([
 
 
 watch(() => props.gpuCore, () => {
-  gpu_rates.value = [...gpu_rates.value, props.gpuCore.utilization_rates.gpu];
+  gpu_rates.value = [...gpu_rates.value, props.gpuCore.util];
   time_labels.value = [...time_labels.value, new Date().toLocaleTimeString("zh-cn", {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
   })];
-  gpu_mem_rates.value = [...gpu_mem_rates.value, props.gpuCore.memory_info.used / props.gpuCore.memory_info.total * 100.0];
-
+  gpu_mem_rates.value = [...gpu_mem_rates.value, props.gpuCore.mutil];
+  gpu_bar1_mem_rates.value = [...gpu_bar1_mem_rates.value, props.gpuCore.bar1_memory_info.used / props.gpuCore.bar1_memory_info.total * 100.0];
   gpu_temperatures.value = [...gpu_temperatures.value, props.gpuCore.temperature];
   gpu_pcie_throughput_receives.value = [...gpu_pcie_throughput_receives.value, props.gpuCore.pcie_throughput_receive];
   gpu_pcie_throughput_sends.value = [...gpu_pcie_throughput_sends.value, props.gpuCore.pcie_throughput_send];
   gpu_power_usages.value = [...gpu_power_usages.value, props.gpuCore.power_usage];
+
 
   if (gpu_rates.value.length > maxPoints) {
     gpu_rates.value.shift()
@@ -103,6 +57,9 @@ watch(() => props.gpuCore, () => {
   }
   if (gpu_mem_rates.value.length > maxPoints) {
     gpu_mem_rates.value.shift()
+  }
+  if (gpu_bar1_mem_rates.value.length > maxPoints){
+    gpu_bar1_mem_rates.value.shift()
   }
 
   if (gpu_temperatures.value.length > maxPoints) {
@@ -114,7 +71,7 @@ watch(() => props.gpuCore, () => {
   if (gpu_pcie_throughput_sends.value.length > maxPoints) {
     gpu_pcie_throughput_sends.value.shift()
   }
-  if (gpu_power_usages.value.length > maxPoints){
+  if (gpu_power_usages.value.length > maxPoints) {
     gpu_power_usages.value.shift()
   }
 
@@ -139,17 +96,34 @@ watch(() => props.gpuCore, () => {
           <span class="text-sm"><strong>Brand:</strong>{{ gpuCore.brand }}</span>
           <span class="text-sm"><strong>Architecture:</strong>{{ gpuCore.architecture }}</span>
         </div>
-
-
       </div>
     </div>
     <GPUCoreGPUPercentAreaChart :GPUUsages="gpu_rates" :timeLabels="time_labels"/>
     <div class="divider"></div>
+    <div class="card  bg-base-100  p-1 w-full">
+        <div class="flex sm:flex-col lg:flex-row justify-between">
+          <span class="text-sm"><strong>GMemFree:</strong>{{ formatBytes(gpuCore.memory_info.free) }}</span>
+          <span class="text-sm"><strong>GMemUsed:</strong>{{ formatBytes(gpuCore.memory_info.used )}}</span>
+          <span class="text-sm"><strong>GMemReserved:</strong>{{ formatBytes(gpuCore.memory_info.reserved )}}</span>
+          <span class="text-sm"><strong>GMemTotal:</strong>{{ formatBytes(gpuCore.memory_info.total)}}</span>
+        </div>
+    </div>
     <GPUCoreGPUMemPercentAreaChart :GPUMemUsages="gpu_mem_rates" :timeLabels="time_labels"/>
+
+
+    <div class="divider"></div>
+    <div class="card  bg-base-100  p-1 w-full">
+      <div class="flex sm:flex-col lg:flex-row justify-between">
+        <span class="text-sm"><strong>GBar1MemFree:</strong>{{ formatBytes(gpuCore.bar1_memory_info.free) }}</span>
+        <span class="text-sm"><strong>GBar1MemUsed:</strong>{{ formatBytes(gpuCore.bar1_memory_info.used )}}</span>
+        <span class="text-sm"><strong>GBar1MemTotal:</strong>{{ formatBytes(gpuCore.bar1_memory_info.total)}}</span>
+      </div>
+    </div>
+    <GPUCoreGPUBar1MemPercentAreaChart :GPUBar1MemUsages="gpu_bar1_mem_rates" :time-labels="time_labels" />
     <div class="divider"></div>
     <GPUCoreGPUTemperaturesPercentAreaChart :GPUTemperatures="gpu_temperatures" :timeLabels="time_labels"/>
     <div class="divider"></div>
-    <div class="card w-full p-1 grid sm:grid-cols-1 lg:grid-cols-3 ">
+    <div class="card w-full p-1 grid sm:grid-cols-1 lg:grid-cols-4 ">
       <div class="flex flex-col justify-self-start">
         <div class="tooltip tooltip-success tooltip-top"
              data-tip="Gets the current PCIe link generation."
@@ -174,19 +148,27 @@ watch(() => props.gpuCore, () => {
           <span class="text-sm"><strong>Max Pcie Link Width:</strong>{{ gpuCore.max_pcie_link_width }}</span>
         </div>
       </div>
+      <div class="flex flex-col justify-self-center-safe">
+        <div class="tooltip tooltip-success tooltip-top"
+             data-tip="Gets the current PCIe link speed for this Device."
+        >
+          <span class="text-sm"><strong>Pcie Link Speed:</strong>{{ gpuCore.pcie_link_speed }}MT/s</span>
+        </div>
+        <div class="tooltip tooltip-success tooltip-top"
+             data-tip="Gets the max PCIe link speed for this Device."
+        >
+          <span class="text-sm"><strong>Max Pcie Link Speed:</strong>{{ gpuCore.max_pcie_link_speed }}MT/s</span>
+        </div>
+      </div>
       <div class="flex flex-col justify-self-end-safe">
         <div class="tooltip tooltip-success tooltip-top"
              data-tip="Gets the PCIe replay counter."
         >
           <span class="text-sm"><strong>Pcie Replay Counter:</strong>{{ gpuCore.pcie_replay_counter }}</span>
         </div>
-        <div class="tooltip tooltip-success tooltip-top"
-             data-tip="Gets the current PCIe link speed for this Device."
-        >
-          <span class="text-sm"><strong>Pcie Link Speed:</strong>{{ gpuCore.pcie_link_speed }}MT/s</span>
-        </div>
       </div>
     </div>
+
     <GPUCoreGPUPcieThroughputAreaChart :GPUPcieThroughputReceives="gpu_pcie_throughput_receives"
                                        :GPUPcieThroughputSends="gpu_pcie_throughput_sends" :timeLabels="time_labels"/>
 
@@ -240,9 +222,9 @@ watch(() => props.gpuCore, () => {
         </div>
       </div>
     </div>
-    <GPUCoreGPUPowerUsageAreaChart :GPUPowerUsages="gpu_power_usages" :time-labels="time_labels" />
+    <GPUCoreGPUPowerUsageAreaChart :GPUPowerUsages="gpu_power_usages" :time-labels="time_labels"/>
     <div class="divider"></div>
-    <GPUCoreGPUProcessListTable :GPUProcesses="props.gpuCore.processes" :GPUTotalMem="props.gpuCore.memory_info.total" />
+    <GPUCoreGPUProcessListTable :GPUProcesses="props.gpuCore.processes" :GPUTotalMem="props.gpuCore.memory_info.total"/>
   </div>
 </template>
 

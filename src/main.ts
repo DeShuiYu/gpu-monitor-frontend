@@ -18,8 +18,8 @@ const routes = [
     { path: '/mem', component: MemPage },
     { path: '/disk', component: StoragePage },
     { path: '/process', component: ProcessPage },
+    { path: '/docker', component: ContainerPage },
     { path: '/gpu', component: GpuPage },
-    { path: '/container', component: ContainerPage },
 ]
 const router = createRouter({
     history: createMemoryHistory(),

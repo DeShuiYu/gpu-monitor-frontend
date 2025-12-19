@@ -3,35 +3,26 @@
 import {onMounted, onUnmounted, ref} from "vue";
 import {WS_URL} from "../constant.ts";
 import ProcessTable from "../components/ProcessTable.vue";
+import type {IProcess} from "../types/process.ts";
 
-interface Process {
-  "pid": number,
-  "cpu_usage": number,
-  "memory": number,
-  "virtual_memory": number,
-  "runtime": number,
-  "ppid": number,
-  "status": string,
-  "name": string,
-}
 
 const ws = ref<WebSocket |null>(null)
-const processes = ref<Process[]>([])
+const processes = ref<IProcess[] |null>(null)
 
 onMounted(async ()=>{
   ws.value = new WebSocket(WS_URL)
   ws.value.onopen = ()=>{
-    console.log('WebSocket连接已建立');
+    console.log('WebSocket open');
   };
   ws.value.onmessage = (event)=>{
     const data = JSON.parse(event.data);
     processes.value = data.processes;
   };
   ws.value.onclose = ()=>{
-    console.log('WebSocket连接已关闭');
+    console.log('WebSocket close');
   };
   ws.value.onerror = (error) => {
-    console.error('WebSocket错误:', error);
+    console.error('WebSocket error:', error);
   };
 })
 onUnmounted(async ()=>{
@@ -49,7 +40,7 @@ onUnmounted(async ()=>{
     </div>
   </div>
   <div v-else class="w-full flex items-center">
-    <span class="skeleton skeleton-text text-center w-full text-xl">loading...</span>
+    <span class="skeleton skeleton-text text-center w-full text-xl">Loading...</span>
   </div>
 </template>
 

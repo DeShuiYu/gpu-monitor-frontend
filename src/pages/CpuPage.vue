@@ -1,51 +1,31 @@
 <script setup lang="ts">
 
-
 import {onMounted, onUnmounted, ref} from "vue";
 import CpuTotalPercentAreaChart from "../components/CpuTotalPercentAreaChart.vue";
 import CpuSinglePercentBarTickAlign from "../components/CpuSinglePercentBarTickAlign.vue";
 import {WS_URL} from "../constant.ts";
-
-
-interface CpuCore {
-  cpu_usage: number,
-  name: string,
-  brand: string,
-  frequency: string,
-  vendor_id: string,
-}
-
-interface CPU {
-  total_cpu_usage: number,
-  cpu_arch: string,
-  physical_core_count: number,
-  one_load_avg: number,
-  five_load_avg: number,
-  fifteen_load_avg: number,
-  cpus: [CpuCore]
-}
-
+import type {ICpu} from "../types/cpu.ts";
 
 const ws = ref<WebSocket | null>(null);
-const cpus = ref<CPU | null>(null)
+const cpu = ref<ICpu | null>(null)
 
 onMounted(async () => {
   ws.value = new WebSocket(WS_URL);
   ws.value.onopen = () => {
-    console.log('WebSocket连接已建立');
+    console.log('WebSocket open');
   };
 
   ws.value.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    cpus.value = data.cpu;
+    cpu.value = data.cpu;
   };
 
   ws.value.onclose = () => {
-    console.log('WebSocket连接已关闭');
+    console.log('WebSocket close');
   };
 
   ws.value.onerror = (error) => {
-    console.error('WebSocket错误:', error);
+    console.error('WebSocket error:', error);
   };
 })
 
@@ -57,20 +37,20 @@ onUnmounted(async () => {
 </script>
 
 <template>
-  <div  v-if="cpus" class="flex flex-col w-full h-full gap-3">
+  <div  v-if="cpu" class="flex flex-col w-full h-full gap-3">
     <div class="card card-border bg-base-100 shadow-sm p-1">
       <div class="flex flex-row items-center justify-between">
-        <span class="text-sm"><strong>Arch:</strong>{{ cpus?.cpu_arch }}</span>
-        <span class="text-sm"><strong>1M:</strong>{{ cpus?.one_load_avg }}</span>
-        <span class="text-sm"><strong>5M:</strong>{{ cpus?.five_load_avg }}</span>
-        <span class="text-sm"><strong>15M:</strong>{{ cpus?.fifteen_load_avg }}</span>
-        <span class="text-sm"><strong>Cores:</strong>{{ cpus?.physical_core_count }}</span>
+        <span class="text-sm"><strong>Arch:</strong>{{ cpu?.cpu_arch }}</span>
+        <span class="text-sm"><strong>1M:</strong>{{ cpu?.one_load_avg.toFixed(2)}}</span>
+        <span class="text-sm"><strong>5M:</strong>{{ cpu?.five_load_avg.toFixed(2) }}</span>
+        <span class="text-sm"><strong>15M:</strong>{{ cpu?.fifteen_load_avg.toFixed(2) }}</span>
+        <span class="text-sm"><strong>Cores:</strong>{{ cpu?.physical_core_count }}</span>
       </div>
     </div>
     <div class="card card-border bg-base-100 shadow-sm p-1 gap-3">
-      <CpuTotalPercentAreaChart :totalUsage="cpus.total_cpu_usage"/>
+      <CpuTotalPercentAreaChart :totalUsage="cpu.total_cpu_usage"/>
       <div class="divider"></div>
-      <CpuSinglePercentBarTickAlign :cpucores="cpus.cpus"/>
+      <CpuSinglePercentBarTickAlign :cpucores="cpu.cpus"/>
     </div>
   </div>
   <div v-else class="w-full flex items-center">

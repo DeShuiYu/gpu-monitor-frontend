@@ -10,72 +10,23 @@ import {formatSeconds} from "../utils.ts";
 import HomeGpuTempGauge from "../components/HomeGpuTempGauge.vue";
 import HomeGpuUtilGauge from "../components/HomeGpuUtilGauge.vue";
 import HomeGpuMemUtilGauge from "../components/HomeGpuMemUtilGauge.vue";
-
-interface GPUCore {
-  name: string;
-  utilization_rates_gpu: number;
-  utilization_rates_memory: number;
-  temperature: number;
-  bus_id: string;
-}
-
-interface GPU {
-  cuda_version: string;
-  driver_version: string;
-  GPUCores: GPUCore[];
-}
-
-interface System {
-  cpu_percent: number;
-  mem_percent: number;
-  swap_percent: number;
-  disks_info: [{ space_usage: number, name: string }];
-  host_name: string;
-  long_os_version: string;
-  kernel_long_version: string;
-  uptime: number;
-  gpu: GPU;
-}
+import type {ISystem} from "../types/system.ts";
 
 const ws = ref<WebSocket | null>(null);
-const system = ref<System | null>(null);
+const system = ref<ISystem | null>(null);
 onMounted(async () => {
   ws.value = new WebSocket(WS_URL);
   ws.value.onopen = () => {
-    console.log('WebSocket连接已建立');
+    console.log('WebSocket open');
   };
   ws.value.onmessage = (event) => {
-    const data = JSON.parse(event.data);
-    system.value = {
-      cpu_percent: data.cpu.total_cpu_usage,
-      mem_percent: data.memory.mem_percent,
-      swap_percent: data.memory.swap.swap_percent,
-      disks_info: data.disk.map((item: any) => {
-            return {space_usage: item.space_usage, name: item.name}
-          }
-      ),
-      host_name: data.host_name,
-      long_os_version: data.long_os_version,
-      kernel_long_version: data.kernel_long_version,
-      uptime: data.uptime,
-      gpu: {
-        cuda_version: data.gpu.cuda_version,
-        driver_version: data.gpu.driver_version,
-        GPUCores: data.gpu.gpus.map((item: any) => ({
-          name: item.name,
-          utilization_rates_gpu: item.utilization_rates.gpu,
-          utilization_rates_memory: parseFloat(item.memory_info.used) / parseFloat(item.memory_info.total) * 100,
-          temperature: item.temperature,
-          bus_id: item.pci_info.bus_id
-        }))
-      }
-    }
+    system.value = JSON.parse(event.data);
   };
   ws.value.onclose = () => {
-    console.log('WebSocket连接已关闭');
+    console.log('WebSocket close');
   };
   ws.value.onerror = (error) => {
-    console.error('WebSocket错误:', error);
+    console.error('WebSocket error:', error);
   }
 })
 
@@ -94,17 +45,17 @@ onMounted(async () => {
         </div>
       </div>
       <div class="w-full">
-        <HomeCpuPercentGauge :dataPercent="system?.cpu_percent || 0" title="CPU(%)"/>
+        <HomeCpuPercentGauge :dataPercent="system?.cpu.total_cpu_usage || 0" title="CPU(%)"/>
       </div>
 
       <div class="grid sm:grid-cols-1 lg:grid-cols-2">
-        <HomeMemPercentGauge :dataPercent="system?.mem_percent || 0" title="MEM(%)"/>
-        <HomeMemPercentGauge :dataPercent="system?.swap_percent || 0" title="SWAP(%)"/>
+        <HomeMemPercentGauge :dataPercent="system?.memory.mem_percent || 0" title="MEM(%)"/>
+        <HomeMemPercentGauge :dataPercent="system?.swap.swap_percent || 0" title="SWAP(%)"/>
       </div>
       <div class="divider"></div>
       <div
           class="grid lg:grid-cols-3 sm:grid-cols-1 ">
-        <div v-for="(d,key) in system?.disks_info"
+        <div v-for="(d,key) in system?.disk"
              :key="key"
              class="flex flex-col items-center justify-center"
         >
@@ -114,23 +65,19 @@ onMounted(async () => {
               :dataPercent="d.space_usage"/>
         </div>
       </div>
-      <div class="divider"></div>
-      <div class="flex flex-col w-full">
-        <div v-for="(gpucore,key) in system.gpu.GPUCores"
+      <div v-if="system?.gpu" class="flex flex-col w-full">
+        <div class="divider"></div>
+        <div v-for="(gpucore,key) in system?.gpu.gpus"
              :key="key"
              class="flex flex-col w-full">
           <div class="flex flex-col items-center">
             <span class="text-sm"><strong>{{ gpucore.name }}</strong></span>
-            <span class="text-sm">{{ gpucore.bus_id }}</span>
+            <span class="text-sm">{{ gpucore.pci_info.bus_id }}</span>
           </div>
-          <!--          <HomeGpuPercentGauge-->
-          <!--              :gpuUsage="gpucore.utilization_rates_gpu"-->
-          <!--              :gpuMemUsage="gpucore.utilization_rates_memory"-->
-          <!--          />-->
-          <div class="flex sm:flex-col lg:flex-row items-center-safe justify-center-safe">
-            <HomeGpuUtilGauge :gpuUsage="gpucore.utilization_rates_gpu"/>
-            <HomeGpuMemUtilGauge :gpuMemUsage="gpucore.utilization_rates_memory"/>
-            <HomeGpuTempGauge :gpuTemperature="gpucore.temperature"/>
+          <div class="flex flex-col lg:flex-row items-center justify-center">
+            <HomeGpuUtilGauge :gpuUsage="gpucore.util" class="flex-1"/>
+            <HomeGpuMemUtilGauge :gpuMemUsage="gpucore.mutil" class="flex-1"/>
+            <HomeGpuTempGauge :gpuTemperature="gpucore.temperature" class="flex-1"/>
           </div>
         </div>
       </div>
@@ -139,7 +86,6 @@ onMounted(async () => {
   <div v-else class="w-full flex items-center">
     <span class="skeleton skeleton-text text-center w-full text-xl">loading...</span>
   </div>
-
 </template>
 
 <style scoped>

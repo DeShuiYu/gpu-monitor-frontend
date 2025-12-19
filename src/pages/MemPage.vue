@@ -4,39 +4,30 @@ import {onMounted, onUnmounted, ref} from "vue";
 import {WS_URL} from "../constant.ts";
 import MemPercentPie from "../components/MemPercentPie.vue";
 import SwapPercentPie from "../components/SwapPercentPie.vue";
+import type {IMemory} from "../types/memory.ts";
+import type {ISwap} from "../types/swap.ts";
 
-interface Swap{
-  free_swap: number,
-  used_swap: number,
-  total_swap: number,
-  swap_percent: number,
-}
 
-interface Mem {
-  total_memory: number,
-  available_memory: number,
-  used_memory: number,
-  free_memory: number,
-  mem_percent: number,
-  swap: Swap
-}
 
 const ws = ref<WebSocket | null>(null)
-const mem = ref<Mem | null> (null)
+const mem = ref<IMemory | null> (null)
+const swap = ref<ISwap | null> (null)
 
 onMounted(async ()=>{
   ws.value = new WebSocket(WS_URL)
   ws.value.onopen = ()=>{
-    console.log('WebSocket连接已建立');
+    console.log('WebSocket open');
   };
   ws.value.onmessage = (event)=>{
-    mem.value = JSON.parse(event.data).memory
+    const data = JSON.parse(event.data);
+    mem.value = data.memory;
+    swap.value = data.swap;
   };
   ws.value.onclose = ()=>{
-    console.log('WebSocket连接已关闭');
+    console.log('WebSocket close');
   };
   ws.value.onerror = (error)=>{
-    console.error('WebSocket错误:', error);
+    console.error('WebSocket error:', error);
   };
 })
 
@@ -49,13 +40,13 @@ onUnmounted(async ()=>{
 </script>
 
 <template>
-  <div  v-if="mem" class="flex flex-col w-full h-full gap-3">
-    <div class="card card-border bg-base-100 shadow-sm p-1 gap-3">
-      <MemPercentPie :mem="mem"/>
-      <div class="divider"></div>
-      <SwapPercentPie :swap="mem.swap"/>
+<!--  <div  class="flex flex-col w-full h-full gap-3">-->
+    <div v-if="mem" class="card card-border bg-base-100 shadow-sm p-1 gap-3 flex flex-col w-full">
+      <MemPercentPie :mem="mem" />
+      <div v-if="swap" class="divider"></div>
+      <SwapPercentPie  v-if="swap" :swap="swap"/>
     </div>
-  </div>
+<!--  </div>-->
   <div v-else class="w-full flex items-center">
     <span class="skeleton skeleton-text text-center w-full text-xl">loading...</span>
   </div>

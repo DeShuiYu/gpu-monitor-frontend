@@ -2,24 +2,18 @@
 import {onMounted, onUnmounted, ref} from "vue";
 import {formatBytes} from "../utils.ts";
 import {WS_URL} from "../constant.ts";
+import type {IDisk} from "../types/disk.ts";
 
-interface Disk {
-  available_space: number;
-  file_system: string;
-  kind: string;
-  mount_point: string;
-  space_usage: number;
-  total_space: number;
-}
+
 
 
 const ws = ref<WebSocket | null>(null);
-const disks = ref<[Disk] | null>(null)
+const disks = ref<IDisk[] | null>(null)
 
 onMounted(async () => {
   ws.value = new WebSocket(WS_URL);
   ws.value.onopen = () => {
-    console.log('WebSocket连接已建立');
+    console.log('WebSocket open');
   };
 
   ws.value.onmessage = (event) => {
@@ -28,11 +22,11 @@ onMounted(async () => {
   };
 
   ws.value.onclose = () => {
-    console.log('WebSocket连接已关闭');
+    console.log('WebSocket close');
   };
 
   ws.value.onerror = (error) => {
-    console.error('WebSocket错误:', error);
+    console.error('WebSocket error:', error);
   };
 })
 
@@ -45,7 +39,7 @@ onUnmounted(async () => {
 
 <template>
   <div v-if="disks" class="card lg:card-side bg-base-100 shadow-sm rounded-box overflow-x-scroll">
-    <table   class="table">
+    <table  class="table">
       <thead>
       <tr>
         <th></th>
@@ -58,7 +52,10 @@ onUnmounted(async () => {
       </tr>
       </thead>
       <tbody >
-      <tr v-for="(disk,index) in disks">
+      <tr
+          v-for="(disk,index) in disks"
+          :key="index"
+      >
         <th>{{ index }}</th>
         <td class="flex lg:w-60 sm:w-10">
           <span class="overflow-x-scroll max-w-[200px]">{{ disk.mount_point}}</span>
@@ -81,7 +78,6 @@ onUnmounted(async () => {
         <td>{{ formatBytes(disk.total_space) }}</td>
       </tr>
       </tbody>
-
     </table>
   </div>
   <div v-else class="w-full flex items-center">

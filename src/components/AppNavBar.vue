@@ -17,7 +17,7 @@ import { House,Cpu,MemoryStick,HardDrive ,Zap,Gpu,Container} from 'lucide-vue-ne
         <li ><RouterLink to="/mem"><MemoryStick :size="12"/>MEM</RouterLink></li>
         <li ><RouterLink to="/disk"><HardDrive :size="12"/>STORAGE</RouterLink></li>
         <li ><RouterLink to="/process"><Zap :size="12"/>PROCESS</RouterLink></li>
-        <li ><RouterLink to="/container"><Container :size="12"/>CONTAINER</RouterLink></li>
+        <li ><RouterLink to="/docker"><Container :size="12"/>DOCKER</RouterLink></li>
         <li ><RouterLink to="/gpu"><Gpu :size="12"/>GPU</RouterLink></li>
       </ul>
     </div>
