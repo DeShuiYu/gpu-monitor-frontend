@@ -4,7 +4,7 @@ import type {IDisk} from "./disk.ts";
 import type {IProcess} from "./process.ts";
 import type {IMemory} from "./memory.ts";
 import type {IGpu} from "./gpu.ts";
-import type {IDocker} from "./IDocker.ts";
+import type {IDocker} from "./docker.ts";
 
 export interface ISystem {
     "uptime": number,

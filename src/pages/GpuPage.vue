@@ -55,7 +55,7 @@ onUnmounted(async () => {
     </div>
   </div>
   <div v-else class="w-full flex items-center">
-    <span class="skeleton skeleton-text text-center w-full text-xl">loading...</span>
+    <span class="skeleton skeleton-text text-center w-full text-xl">Loading...</span>
   </div>
 </template>
 

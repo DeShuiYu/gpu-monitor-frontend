@@ -35,22 +35,23 @@ onMounted(async () => {
 
 <template>
   <div v-if="system" class="flex flex-col w-full h-full gap-3">
-    <div class="card card-border bg-base-100 shadow-sm p-1 gap-3">
-      <div class="card card-border bg-base-100 shadow-sm p-1">
-        <div class="flex flex-row items-center justify-between">
-          <span class="text-sm"><strong>Host:</strong>{{ system?.host_name }}</span>
-          <span class="text-sm"><strong>Os:</strong>{{ system?.long_os_version }}</span>
-          <span class="text-sm"><strong>Kernel:</strong>{{ system?.kernel_long_version }}</span>
-          <span class="text-sm"><strong>Uptime:</strong>{{ formatSeconds(system?.uptime || 0) }}</span>
-        </div>
+    <div class="card card-border bg-base-100 shadow-sm p-3">
+      <div class="flex flex-row items-center justify-between">
+        <span class="text-sm"><strong>Host:</strong>{{ system?.host_name }}</span>
+        <span class="text-sm"><strong>Os:</strong>{{ system?.long_os_version }}</span>
+        <span class="text-sm"><strong>Kernel:</strong>{{ system?.kernel_long_version }}</span>
+        <span class="text-sm"><strong>Uptime:</strong>{{ formatSeconds(system?.uptime || 0) }}</span>
       </div>
+    </div>
+    <div class="card card-border bg-base-100 shadow-sm p-1 gap-3">
+
       <div class="w-full">
         <HomeCpuPercentGauge :dataPercent="system?.cpu.total_cpu_usage || 0" title="CPU(%)"/>
       </div>
 
       <div class="grid sm:grid-cols-1 lg:grid-cols-2">
         <HomeMemPercentGauge :dataPercent="system?.memory.mem_percent || 0" title="MEM(%)"/>
-        <HomeMemPercentGauge :dataPercent="system?.swap.swap_percent || 0" title="SWAP(%)"/>
+        <HomeMemPercentGauge :dataPercent="system?.swap?.swap_percent || 0" title="SWAP(%)"/>
       </div>
       <div class="divider"></div>
       <div
@@ -84,7 +85,7 @@ onMounted(async () => {
     </div>
   </div>
   <div v-else class="w-full flex items-center">
-    <span class="skeleton skeleton-text text-center w-full text-xl">loading...</span>
+    <span class="skeleton skeleton-text text-center w-full text-xl">Loading...</span>
   </div>
 </template>
 

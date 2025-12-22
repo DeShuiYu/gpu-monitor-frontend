@@ -55,12 +55,12 @@ export interface IDockerImage {
     "containers": number,
     "created": number,
     "descriptor": null,
-    "id": string
+    "id": string,
     "labels": {
-        "org.opencontainers.image.ref.name": string
+        "org.opencontainers.image.ref.name": string,
         "org.opencontainers.image.version": string,
     },
-    "manifests": null,
+    "manifests": any[] | null,
     "parent_id": string,
     "repo_digests": string[],
     "repo_tags": string[],

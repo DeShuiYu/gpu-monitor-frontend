@@ -9,7 +9,7 @@ import GpuPage from "./pages/GpuPage.vue";
 import MemPage from "./pages/MemPage.vue";
 import StoragePage from "./pages/StoragePage.vue";
 import ProcessPage from "./pages/ProcessPage.vue";
-import ContainerPage from "./pages/ContainerPage.vue";
+import DockerPage from "./pages/DockerPage.vue";
 
 
 const routes = [
@@ -18,7 +18,7 @@ const routes = [
     { path: '/mem', component: MemPage },
     { path: '/disk', component: StoragePage },
     { path: '/process', component: ProcessPage },
-    { path: '/docker', component: ContainerPage },
+    { path: '/docker', component: DockerPage },
     { path: '/gpu', component: GpuPage },
 ]
 const router = createRouter({

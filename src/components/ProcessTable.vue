@@ -10,7 +10,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div class=" w-full h-[calc(100vh-10rem)] overflow-scroll">
+  <div class=" w-full h-[calc(100vh-7rem)] overflow-scroll">
     <table  class="table table-pin-rows ">
       <!-- head -->
       <thead>

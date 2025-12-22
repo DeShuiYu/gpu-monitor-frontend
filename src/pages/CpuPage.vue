@@ -38,7 +38,7 @@ onUnmounted(async () => {
 
 <template>
   <div  v-if="cpu" class="flex flex-col w-full h-full gap-3">
-    <div class="card card-border bg-base-100 shadow-sm p-1">
+    <div class="card card-border bg-base-100 shadow-sm p-3">
       <div class="flex flex-row items-center justify-between">
         <span class="text-sm"><strong>Arch:</strong>{{ cpu?.cpu_arch }}</span>
         <span class="text-sm"><strong>1M:</strong>{{ cpu?.one_load_avg.toFixed(2)}}</span>
@@ -54,7 +54,7 @@ onUnmounted(async () => {
     </div>
   </div>
   <div v-else class="w-full flex items-center">
-    <span class="skeleton skeleton-text text-center w-full text-xl">loading...</span>
+    <span class="skeleton skeleton-text text-center w-full text-xl">Loading...</span>
   </div>
 </template>
 
