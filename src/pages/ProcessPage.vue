@@ -16,7 +16,9 @@ onMounted(async ()=>{
   };
   ws.value.onmessage = (event)=>{
     const data = JSON.parse(event.data);
-    processes.value = data.processes;
+    if (data.processes && Array.isArray(data.processes) && data.processes.length > 0) {
+      processes.value = data.processes;
+    }
   };
   ws.value.onclose = ()=>{
     console.log('WebSocket close');

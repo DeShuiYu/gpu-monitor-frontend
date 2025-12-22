@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 
-import {onMounted, ref} from "vue";
+import {onMounted, onUnmounted, ref} from "vue";
 import {WS_URL} from "../constant.ts";
 import HomeCpuPercentGauge from "../components/HomeCpuPercentGauge.vue";
 import HomeMemPercentGauge from "../components/HomeMemPercentGauge.vue";
@@ -20,13 +20,94 @@ onMounted(async () => {
     console.log('WebSocket open');
   };
   ws.value.onmessage = (event) => {
-    system.value = JSON.parse(event.data);
+    try {
+      const data = JSON.parse(event.data);
+      if (data && typeof data === 'object') {
+        if (system.value === null) {
+          // 首次接收，直接赋值
+          system.value = data;
+        } else {
+          // 顶层浅合并（覆盖 host_name、uptime、kernel 等简单字段）
+          Object.assign(system.value, data);
+
+          // 处理 memory 对象（深层合并）
+          if (data.memory && typeof data.memory === 'object') {
+            // Object.assign(system.value.memory, data.memory);
+            if(system.value.memory){
+              Object.assign(system.value.memory, data.memory);
+            }else{
+              system.value.memory = data.memory;
+            }
+          }
+
+          // 处理 swap 对象（深层合并）
+          if (data.swap && typeof data.swap === 'object') {
+            // Object.assign(system.value.swap,data.swap);
+            if (system.value.swap) {
+              Object.assign(system.value.swap, data.swap);
+            } else {
+              system.value.swap = data.swap;
+            }
+          }
+
+          // 处理 cpu 对象（如果有嵌套字段需要保留引用）
+          if (data.cpu && typeof data.cpu === 'object') {
+            // Object.assign(system.value.cpu, data.cpu);
+            if(system.value.cpu){
+              Object.assign(system.value.cpu, data.cpu);
+            }else{
+              system.value.cpu = data.cpu;
+            }
+          }
+
+          // 处理 disk 数组（保持数组引用不变，用 splice 替换内容）
+          if (data.disk && Array.isArray(data.disk)) {
+            // 如果原本没有 disk，先初始化
+            if (!Array.isArray(system.value.disk)) {
+              system.value.disk = [];
+            }
+            system.value.disk.splice(0, system.value.disk.length, ...data.disk);
+          }
+
+          // 处理 gpu（包括 gpu.gpus 数组）
+          if (data.gpu && typeof data.gpu === 'object') {
+            // 初始化 system.value.gpu（如果为空）
+            if (!system.value.gpu) {
+              system.value.gpu = {
+                cuda_version: data.gpu.cuda_version ?? 0,
+                driver_version: data.gpu.driver_version ?? '',
+                gpus: []
+              };
+            } else {
+              // 合并顶层字段
+              Object.assign(system.value.gpu, data.gpu);
+            }
+
+            // 安全更新 gpus 数组
+            if (Array.isArray(data.gpu.gpus)) {
+              if (!Array.isArray(system.value.gpu.gpus)) {
+                system.value.gpu.gpus = [];
+              }
+              system.value.gpu.gpus.splice(0, system.value.gpu.gpus.length, ...data.gpu.gpus);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.error('WebSocket message parse error:', e);
+    }
   };
   ws.value.onclose = () => {
     console.log('WebSocket close');
   };
   ws.value.onerror = (error) => {
     console.error('WebSocket error:', error);
+  }
+})
+
+onUnmounted(async ()=>{
+  if (ws.value && ws.value.readyState !== WebSocket.CLOSED) {
+    ws.value.close();
   }
 })
 

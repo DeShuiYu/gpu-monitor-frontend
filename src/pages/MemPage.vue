@@ -20,8 +20,12 @@ onMounted(async ()=>{
   };
   ws.value.onmessage = (event)=>{
     const data = JSON.parse(event.data);
-    mem.value = data.memory;
-    swap.value = data.swap;
+    if(data.memory && typeof data.memory === 'object'){
+      mem.value = data.memory;
+    }
+    if(data.swap && typeof data.swap === 'object'){
+      swap.value = data.swap;
+    }
   };
   ws.value.onclose = ()=>{
     console.log('WebSocket close');

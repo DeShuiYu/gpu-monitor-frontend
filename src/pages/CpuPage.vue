@@ -16,8 +16,21 @@ onMounted(async () => {
   };
 
   ws.value.onmessage = (event) => {
-    const data = JSON.parse(event.data);
-    cpu.value = data.cpu;
+    // const data = JSON.parse(event.data);
+    // if(cpu){
+    //   cpu.value = data.cpu;
+    // }
+    try {
+      const data = JSON.parse(event.data);
+
+      // 只有当 data.cpu 存在且是对象时才更新
+      if (data.cpu && typeof data.cpu === 'object') {
+        cpu.value = data.cpu;
+      }
+      // 如果 data.cpu 为 null 或不存在，保持当前值不变（避免闪烁）
+    } catch (e) {
+      console.error('JSON parse error:', e);
+    }
   };
 
   ws.value.onclose = () => {
@@ -37,7 +50,7 @@ onUnmounted(async () => {
 </script>
 
 <template>
-  <div  v-if="cpu" class="flex flex-col w-full h-full gap-3">
+  <div  v-if="cpu !== null" class="flex flex-col w-full h-full gap-3">
     <div class="card card-border bg-base-100 shadow-sm p-3">
       <div class="flex flex-row items-center justify-between">
         <span class="text-sm"><strong>Arch:</strong>{{ cpu?.cpu_arch }}</span>

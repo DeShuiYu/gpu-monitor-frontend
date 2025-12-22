@@ -23,7 +23,7 @@ const initChart = () => {
   const option: echarts.EChartsOption = {
     title: {
       text: 'Mem Detail',
-      subtext: `${props.mem.mem_percent.toFixed(2)}% | Total:${formatBytes(props.mem.total_memory)}`,
+      subtext: `${props.mem.mem_percent.toFixed(2)}% | Total:${formatBytes(props.mem.total_memory)} | Free:${formatBytes(props.mem.free_memory)}`,
       left: 'center'
     },
     tooltip: {
@@ -44,7 +44,7 @@ const initChart = () => {
         radius: '50%',
         color: props.mem.mem_percent >= 90?['#D3D3D3', '#FF4500']:props.mem.mem_percent >= 80?['#D3D3D3', '#FFFF00']:['#D3D3D3', '#008000'],
         data: [
-          {value: props.mem.free_memory, name: 'Free'},
+          {value: props.mem.available_memory, name: 'Available'},
           {value: props.mem.used_memory, name: 'Used'},
         ],
         emphasis: {
@@ -65,7 +65,7 @@ const updateData = () => {
     chart.setOption({
       series: [{
         data: [
-          {value: props.mem.free_memory, name: 'Free'},
+          {value: props.mem.available_memory, name: 'Available'},
           {value: props.mem.used_memory, name: 'Used'},
         ]
       }]

@@ -15,7 +15,7 @@ const props = defineProps<{
       <tr>
         <th></th>
         <th class="text-center">Id</th>
-        <th class="text-center">Parent Id</th>
+        <th class="text-center">PId</th>
         <th class="text-center">Size</th>
         <th class="text-center">Shared Size</th>
         <th class="text-center">Containers</th>
@@ -37,7 +37,9 @@ const props = defineProps<{
           <td class="text-center">
             <label :for="'id-' + key" class="cursor-pointer">{{ item.id.slice(0,12)}}</label>
           </td>
-          <td class="text-center">{{ item.parent_id }}</td>
+          <td class="text-center">
+            <label :for="'pid-' + key" class="cursor-pointer">{{ item.parent_id.slice(0,12)}}</label>
+          </td>
           <td class="text-center">{{ formatBytes(item.size) }}</td>
           <td class="text-center">{{ item.shared_size }}</td>
           <td class="text-center">{{ item.containers }}</td>
@@ -102,6 +104,7 @@ const props = defineProps<{
             <!-- 隐藏的 radio 组，name 相同实现互斥 -->
             <input type="radio" :name="'detail-group-' + key" :id="'none-' + key" class="hidden" checked />
             <input type="radio" :name="'detail-group-' + key" :id="'id-' + key" class="hidden peer/id" />
+            <input type="radio" :name="'detail-group-' + key" :id="'pid-' + key" class="hidden peer/pid" />
             <input type="radio" :name="'detail-group-' + key" :id="'repo-tags-' + key" class="hidden peer/repo-tags" />
             <input type="radio" :name="'detail-group-' + key" :id="'repo-digests-' + key" class="hidden peer/repo-digests" />
             <input type="radio" :name="'detail-group-' + key" :id="'labels-' + key" class="hidden peer/labels" />
@@ -120,6 +123,19 @@ const props = defineProps<{
 {{ formatJson(item.id) }}
                 </pre>
               <p v-else class="text-sm opacity-70 pl-4">No ID</p>
+            </div>
+
+            <!-- pid 内容 -->
+            <div class="hidden peer-checked/pid:block bg-base-200 p-4 border-t border-base-300">
+              <div class="flex justify-between items-center mb-2">
+                <h4 class="font-bold">PID</h4>
+                <label :for="'none-' + key" class="btn btn-sm btn-ghost">Close</label>
+              </div>
+              <pre v-if="item.parent_id"
+                   class="bg-base-100 p-4 rounded-lg text-xs font-mono overflow-x-auto whitespace-pre-wrap break-words">
+{{ formatJson(item.parent_id) }}
+                </pre>
+              <p v-else class="text-sm opacity-70 pl-4">No PID</p>
             </div>
 
             <!-- Repo Tags 内容 -->

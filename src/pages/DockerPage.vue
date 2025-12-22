@@ -5,7 +5,6 @@ import {onMounted, onUnmounted, ref} from "vue";
 import type {IDocker} from "../types/docker.ts";
 import {WS_URL} from "../constant.ts";
 import DockerImages from "../components/DockerImages.vue";
-import {formatBytes} from "../utils.ts";
 import DockerContainers from "../components/DockerContainers.vue";
 
 
@@ -20,7 +19,9 @@ onMounted(async () => {
   };
   ws.value.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    docker.value = data.docker;
+    if(data.docker && typeof data.docker === 'object'){
+      docker.value = data.docker;
+    }
     isLoading.value = false;
   };
   ws.value.onclose = () => {
@@ -68,9 +69,9 @@ onUnmounted(async () => {
       <div class="card card-border bg-base-100 shadow-sm p-3">
         <div class="flex flex-row justify-between">
           <span class="text-md"><strong>Docker Image</strong></span>
-          <span class="text-sm"><strong>Space:</strong>
-          {{ formatBytes(docker.images.reduce((total, item) => total + (item.size || 0), 0)) }}
-        </span>
+<!--          <span class="text-sm"><strong>Space:</strong>-->
+<!--          {{ formatBytes(docker.images.reduce((total, item) => total + (item.size || 0), 0)) }}-->
+<!--        </span>-->
           <span class="text-sm"><strong>Tags Count:</strong>
           {{ new Set(docker.images.flatMap(item => item.repo_tags || [])).size }}
         </span>
@@ -83,13 +84,13 @@ onUnmounted(async () => {
       <div class="card card-border bg-base-100 shadow-sm p-3">
         <div class="flex flex-row justify-between">
           <span class="text-md"><strong>Docker Container</strong></span>
-          <span class="text-sm"><strong>Space:</strong>
-          {{
-              docker?.containers && docker.containers.length > 0 && docker.containers[0]?.size_root_fs
-                  ? formatBytes(docker.containers.reduce((total, item) => total + (item.size_root_fs || 0), 0))
-                  : '-1'
-            }}
-        </span>
+<!--          <span class="text-sm"><strong>Space:</strong>-->
+<!--          {{-->
+<!--              docker?.containers && docker.containers.length > 0 && docker.containers[0]?.size_root_fs-->
+<!--                  ? formatBytes(docker.containers.reduce((total, item) => total + (item.size_root_fs || 0), 0))-->
+<!--                  : '-1'-->
+<!--            }}-->
+<!--        </span>-->
           <span class="text-sm"><strong>Container Count:</strong>{{docker.containers.length}}
         </span>
 

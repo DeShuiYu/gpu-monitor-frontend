@@ -15,7 +15,9 @@ onMounted(async () => {
   ws.value = new WebSocket(WS_URL);
   ws.value.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    gpu.value = data.gpu;
+    if(data.gpu && typeof data.gpu === 'object'){
+      gpu.value = data.gpu;
+    }
     isLoading.value = false;
   };
   ws.value.onclose = () => {

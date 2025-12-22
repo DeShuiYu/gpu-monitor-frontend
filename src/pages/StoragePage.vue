@@ -18,7 +18,9 @@ onMounted(async () => {
 
   ws.value.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    disks.value = data.disk;
+    if(data.disk && Array.isArray(data.disk) && data.disk.length > 0){
+      disks.value = data.disk;
+    }
   };
 
   ws.value.onclose = () => {
