@@ -1,42 +1,57 @@
 <script setup lang="ts">
 
 
-import {onMounted, onUnmounted, ref} from "vue";
+import { onMounted,  ref} from "vue";
 import type {IDocker} from "../types/docker.ts";
-import {WS_URL} from "../constant.ts";
 import DockerImages from "../components/DockerImages.vue";
 import DockerContainers from "../components/DockerContainers.vue";
+import {getDockerEntryInfo} from "../api/docker.ts";
 
 
 const isLoading = ref(true);
-const ws = ref<WebSocket | null>(null);
+// const ws = ref<WebSocket | null>(null);
 const docker = ref<IDocker | null>(null);
 
-onMounted(async () => {
-  ws.value = new WebSocket(WS_URL);
-  ws.value.onopen = () => {
-    console.log('WebSocket open');
-  };
-  ws.value.onmessage = (event) => {
-    const data = JSON.parse(event.data);
-    if(data.docker && typeof data.docker === 'object'){
-      docker.value = data.docker;
-    }
-    isLoading.value = false;
-  };
-  ws.value.onclose = () => {
-    console.log('WebSocket close');
-  };
-  ws.value.onerror = (error) => {
-    console.error("WebSocket error:", error);
-  };
-})
 
-onUnmounted(async () => {
-  if (ws.value && ws.value.readyState !== WebSocket.CLOSED) {
-    ws.value.close();
+onMounted(async () => {
+  try {
+    const data = await getDockerEntryInfo();
+    if (data){
+      docker.value = data;
+      isLoading.value = false;
+    }else {
+      console.error('data is none');
+    }
+  }catch ( e){
+    console.error('Failed to get docker entry info:', e);
   }
 })
+
+// onMounted(async () => {
+//   ws.value = new WebSocket(WS_URL);
+//   ws.value.onopen = () => {
+//     console.log('WebSocket open');
+//   };
+//   ws.value.onmessage = (event) => {
+//     const data = JSON.parse(event.data);
+//     if(data.docker && typeof data.docker === 'object'){
+//       docker.value = data.docker;
+//     }
+//     isLoading.value = false;
+//   };
+//   ws.value.onclose = () => {
+//     console.log('WebSocket close');
+//   };
+//   ws.value.onerror = (error) => {
+//     console.error("WebSocket error:", error);
+//   };
+// })
+//
+// onUnmounted(async () => {
+//   if (ws.value && ws.value.readyState !== WebSocket.CLOSED) {
+//     ws.value.close();
+//   }
+// })
 
 </script>
 

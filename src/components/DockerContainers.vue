@@ -55,7 +55,7 @@ const props = defineProps<{
                 </span>
               </label>
             </td>
-            <td class="text-center">{{timestampToDateTime(item.created,false)}}</td>
+            <td class="text-center min-w-30">{{timestampToDateTime(item.created,false)}}</td>
             <td class="text-left">
               <label :for="'image-' + key" class="cursor-pointer">
                 {{ item.image}}
